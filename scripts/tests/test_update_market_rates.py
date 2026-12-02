@@ -6,19 +6,28 @@ import importlib.util
 import sys
 import tempfile
 import unittest
+from datetime import date
 from http.client import IncompleteRead
 from pathlib import Path
 from types import ModuleType
+from unittest.mock import call, patch
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_PATH = REPO_ROOT / "scripts" / "update_market_rates.py"
+TREASURY_CURRENT_MONTH_SOURCE_URL = (
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+    "current-month/par-yield-curve/csv/current-month.csv"
+)
 TREASURY_2026_SOURCE_URL = (
     "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
-    "daily-treasury-rates.csv/2026/all?field_tdr_date_value=2026&"
-    "type=daily_treasury_yield_curve&page=&_format=csv"
+    "daily-treasury-rate-archives/par-yield-curve-rates-2026.csv"
 )
-TREASURY_1990_SOURCE_URL = (
+TREASURY_HISTORICAL_SOURCE_URL = (
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+    "daily-treasury-rate-archives/par-yield-curve-rates-1990-2023.csv"
+)
+LEGACY_TREASURY_1990_SOURCE_URL = (
     "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
     "daily-treasury-rates.csv/1990/all?field_tdr_date_value=1990&"
     "type=daily_treasury_yield_curve&page=&_format=csv"
@@ -47,9 +56,9 @@ TREASURY_2026_CSV = (
     "06/10/2026,3.69,3.70,3.72,3.79,3.80,3.82,3.90,4.13,4.17,4.27,4.40,4.55,,5.03\n"
 )
 TREASURY_1990_CSV = (
-    'Date,"3 Mo","6 Mo","1 Yr","2 Yr","3 Yr","5 Yr","7 Yr","10 Yr","30 Yr"\n'
-    "12/31/1990,6.63,6.73,6.82,7.15,7.40,7.68,8.00,8.08,8.26\n"
-    "12/28/1990,6.64,6.85,6.91,7.25,7.48,7.78,8.08,8.14,8.31\n"
+    "date,1 mo,2 mo,3 mo,4 mo,6 mo,1 yr,2 yr,3 yr,5 yr,7 yr,10 yr,20 yr,30 yr\n"
+    "12/28/1990,,,6.64,,6.85,6.91,7.25,7.48,7.78,8.08,8.14,,8.31\n"
+    "12/31/1990,,,6.63,,6.73,6.82,7.15,7.40,7.68,8.00,8.08,,8.26\n"
 )
 FED_FUNDS_CSV = (
     NYFED_HEADER
@@ -189,9 +198,9 @@ class MarketRateUpdaterTests(unittest.TestCase):
         self.assertIsNone(records[0].par_yields_basis_points["20_year"])
         self.assertEqual(503, records[0].par_yields_basis_points["30_year"])
 
-    def test_parses_legacy_treasury_headers_with_missing_newer_tenors(self) -> None:
+    def test_parses_historical_treasury_headers_with_missing_newer_tenors(self) -> None:
         records = self.updater.parse_treasury_csv(
-            TREASURY_1990_CSV, TREASURY_1990_SOURCE_URL
+            TREASURY_1990_CSV, TREASURY_HISTORICAL_SOURCE_URL
         )
 
         self.assertEqual(2, len(records))
@@ -200,6 +209,261 @@ class MarketRateUpdaterTests(unittest.TestCase):
         self.assertIsNone(records[0].par_yields_basis_points["20_year"])
         self.assertEqual(664, records[0].par_yields_basis_points["3_month"])
         self.assertEqual(831, records[0].par_yields_basis_points["30_year"])
+
+    def test_retired_treasury_source_url_can_still_be_loaded_from_json(self) -> None:
+        stored_record = {
+            "date": "1990-12-28",
+            "par_yields_basis_points": [None] * len(self.updater.TREASURY_TENOR_KEYS),
+            "source_url": LEGACY_TREASURY_1990_SOURCE_URL,
+        }
+
+        record = self.updater.parse_treasury_json_record(stored_record)
+
+        self.assertEqual(LEGACY_TREASURY_1990_SOURCE_URL, record.source_url)
+
+    def test_treasury_source_urls_match_the_archive_boundary(self) -> None:
+        expected_urls = {
+            1990: TREASURY_HISTORICAL_SOURCE_URL,
+            2023: TREASURY_HISTORICAL_SOURCE_URL,
+            2024: TREASURY_2026_SOURCE_URL.replace("2026.csv", "2024.csv"),
+            2026: TREASURY_2026_SOURCE_URL,
+        }
+
+        for year, expected_url in expected_urls.items():
+            with self.subTest(year=year):
+                self.assertEqual(
+                    expected_url, self.updater.build_treasury_source_url(year)
+                )
+
+    def test_treasury_update_fetches_shared_archive_once_and_limits_the_years(self) -> None:
+        historical_csv = TREASURY_1990_CSV + (
+            "12/31/1991,,,4.07,,4.16,4.38,4.88,5.45,6.13,6.54,6.71,,7.40\n"
+            "12/31/1992,,,3.20,,3.36,3.64,4.46,4.95,5.69,6.27,6.70,,7.39\n"
+        )
+        responses = {
+            TREASURY_HISTORICAL_SOURCE_URL: historical_csv,
+            TREASURY_2026_SOURCE_URL: TREASURY_2026_CSV,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            year_dir = root / "by-year"
+            with patch.object(
+                self.updater, "fetch_text", side_effect=responses.__getitem__
+            ) as fetch:
+                result = self.updater.update_treasury_from_years(
+                    [1990, 1992, 2026], root / "manifest.json", year_dir, True
+                )
+
+            self.assertEqual((6, 0, 6, True), result)
+            self.assertEqual(
+                [call(TREASURY_HISTORICAL_SOURCE_URL), call(TREASURY_2026_SOURCE_URL)],
+                fetch.call_args_list,
+            )
+            self.assertEqual(
+                {
+                    "1990-treasury-yield-curve.json",
+                    "1992-treasury-yield-curve.json",
+                    "2026-treasury-yield-curve.json",
+                },
+                {path.name for path in year_dir.iterdir()},
+            )
+
+    def test_treasury_update_rejects_missing_backfill_year_before_writing(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch.object(self.updater, "fetch_text", return_value=TREASURY_1990_CSV):
+                with self.assertRaises(self.updater.MarketRateUpdateError) as context:
+                    self.updater.update_treasury_from_years(
+                        [1990, 1991], root / "manifest.json", root / "by-year", True
+                    )
+
+            self.assertEqual(
+                self.updater.MarketRateUpdateErrorCode.INVALID_CSV, context.exception.code
+            )
+            self.assertEqual([], list(root.iterdir()))
+
+    def test_default_treasury_cli_refresh_uses_only_the_live_feed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest_path = root / "manifest.json"
+            year_dir = root / "by-year"
+            self.updater.update_treasury_from_csv_texts(
+                [(TREASURY_2026_SOURCE_URL, "Date,3 Mo\n11/30/2026,4.30\n")],
+                manifest_path,
+                year_dir,
+                True,
+            )
+            with patch.object(
+                self.updater, "fetch_text", return_value="Date,3 Mo\n12/01/2026,4.32\n"
+            ) as fetch, patch.object(
+                self.updater, "current_utc_date", return_value=date(2026, 12, 2)
+            ), patch("sys.stdout"):
+                result = self.updater.main(
+                    [
+                        "--dataset", "treasury-yield-curve", "--write",
+                        "--treasury-manifest-path", str(manifest_path),
+                        "--treasury-year-dir", str(year_dir),
+                    ]
+                )
+
+            self.assertEqual(0, result)
+            fetch.assert_called_once_with(TREASURY_CURRENT_MONTH_SOURCE_URL)
+            records = self.updater.load_treasury_records(year_dir, root / "rates.json")
+            self.assertEqual(
+                ["2026-11-30", "2026-12-01"], [record.date for record in records]
+            )
+
+    def test_treasury_month_rollover_recovers_missing_dates(self) -> None:
+        responses = {
+            TREASURY_CURRENT_MONTH_SOURCE_URL: "Date,3 Mo\n12/01/2026,4.32\n",
+            TREASURY_2026_SOURCE_URL: (
+                "Date,3 Mo\n12/01/2026,4.32\n11/30/2026,4.30\n11/27/2026,4.29\n"
+            ),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest_path = root / "manifest.json"
+            year_dir = root / "by-year"
+            self.updater.update_treasury_from_csv_texts(
+                [(TREASURY_2026_SOURCE_URL, "Date,3 Mo\n11/27/2026,4.29\n")],
+                manifest_path,
+                year_dir,
+                True,
+            )
+            with patch.object(
+                self.updater, "fetch_text", side_effect=responses.__getitem__
+            ) as fetch, patch.object(
+                self.updater, "current_utc_date", return_value=date(2026, 12, 2)
+            ):
+                result = self.updater.update_treasury_from_current_month(
+                    manifest_path, year_dir, True
+                )
+
+            self.assertEqual((3, 1, 3, True), result)
+            self.assertEqual(
+                [call(TREASURY_CURRENT_MONTH_SOURCE_URL), call(TREASURY_2026_SOURCE_URL)],
+                fetch.call_args_list,
+            )
+            records = self.updater.load_treasury_records(year_dir, root / "rates.json")
+            self.assertEqual(
+                ["2026-11-27", "2026-11-30", "2026-12-01"],
+                [record.date for record in records],
+            )
+
+    def test_treasury_year_rollover_only_fetches_the_previous_year_archive(self) -> None:
+        archive_url = TREASURY_2026_SOURCE_URL.replace("2026.csv", "2025.csv")
+        responses = {
+            TREASURY_CURRENT_MONTH_SOURCE_URL: "Date,3 Mo\n01/02/2026,3.66\n",
+            archive_url: "Date,3 Mo\n12/31/2025,3.67\n12/30/2025,3.68\n",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest_path = root / "manifest.json"
+            year_dir = root / "by-year"
+            self.updater.update_treasury_from_csv_texts(
+                [(archive_url, "Date,3 Mo\n12/30/2025,3.68\n")],
+                manifest_path,
+                year_dir,
+                True,
+            )
+            with patch.object(
+                self.updater, "fetch_text", side_effect=responses.__getitem__
+            ) as fetch, patch.object(
+                self.updater, "current_utc_date", return_value=date(2026, 1, 2)
+            ):
+                result = self.updater.update_treasury_from_current_month(
+                    manifest_path, year_dir, True
+                )
+
+            self.assertEqual((3, 1, 3, True), result)
+            self.assertEqual(
+                [call(TREASURY_CURRENT_MONTH_SOURCE_URL), call(archive_url)],
+                fetch.call_args_list,
+            )
+            records = self.updater.load_treasury_records(year_dir, root / "rates.json")
+            self.assertEqual(
+                ["2025-12-30", "2025-12-31", "2026-01-02"],
+                [record.date for record in records],
+            )
+
+    def test_treasury_rollover_refuses_to_advance_when_archive_lags(self) -> None:
+        responses = {
+            TREASURY_CURRENT_MONTH_SOURCE_URL: "Date,3 Mo\n12/01/2026,4.32\n",
+            TREASURY_2026_SOURCE_URL: "Date,3 Mo\n11/27/2026,4.29\n",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest_path = root / "manifest.json"
+            year_dir = root / "by-year"
+            self.updater.update_treasury_from_csv_texts(
+                [(TREASURY_2026_SOURCE_URL, responses[TREASURY_2026_SOURCE_URL])],
+                manifest_path,
+                year_dir,
+                True,
+            )
+            with patch.object(
+                self.updater, "fetch_text", side_effect=responses.__getitem__
+            ), patch.object(
+                self.updater, "current_utc_date", return_value=date(2026, 12, 2)
+            ):
+                with self.assertRaises(self.updater.MarketRateUpdateError) as context:
+                    self.updater.update_treasury_from_current_month(
+                        manifest_path, year_dir, True
+                    )
+
+            self.assertEqual(
+                self.updater.MarketRateUpdateErrorCode.STALE_TREASURY_SOURCE,
+                context.exception.code,
+            )
+            records = self.updater.load_treasury_records(year_dir, root / "rates.json")
+            self.assertEqual(["2026-11-27"], [record.date for record in records])
+
+    def test_treasury_live_feed_rejects_invalid_months_or_values(self) -> None:
+        for csv_text in (
+            "Date,3 Mo\n11/30/2026,4.30\n12/01/2026,4.32\n",
+            "Date,3 Mo\n12/03/2026,4.32\n",
+            "Date,3 Mo\n12/01/2026,\n",
+        ):
+            with self.subTest(csv_text=csv_text), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with patch.object(
+                    self.updater, "fetch_text", return_value=csv_text
+                ), patch.object(
+                    self.updater, "current_utc_date", return_value=date(2026, 12, 2)
+                ):
+                    with self.assertRaises(self.updater.MarketRateUpdateError) as context:
+                        self.updater.update_treasury_from_current_month(
+                            root / "manifest.json", root / "by-year", True
+                        )
+
+                self.assertEqual(
+                    self.updater.MarketRateUpdateErrorCode.INVALID_CSV,
+                    context.exception.code,
+                )
+                self.assertEqual([], list(root.iterdir()))
+
+    def test_treasury_csv_rejects_rows_outside_the_published_source_period(self) -> None:
+        for text, source_url in (
+            (TREASURY_2026_CSV, TREASURY_HISTORICAL_SOURCE_URL),
+            (TREASURY_1990_CSV, TREASURY_2026_SOURCE_URL),
+        ):
+            with self.subTest(source_url=source_url):
+                with self.assertRaises(self.updater.MarketRateUpdateError) as context:
+                    self.updater.parse_treasury_csv(text, source_url)
+
+                self.assertEqual(
+                    self.updater.MarketRateUpdateErrorCode.INVALID_CSV, context.exception.code
+                )
+
+    def test_treasury_csv_rejects_duplicate_headers_after_case_normalization(self) -> None:
+        with self.assertRaises(self.updater.MarketRateUpdateError) as context:
+            self.updater.parse_treasury_csv(
+                "date,3 mo,3 Mo\n01/02/1990,7.83,7.84\n", TREASURY_HISTORICAL_SOURCE_URL
+            )
+
+        self.assertEqual(
+            self.updater.MarketRateUpdateErrorCode.INVALID_CSV, context.exception.code
+        )
 
     def test_treasury_update_writes_manifest_and_year_files(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -563,7 +827,7 @@ class MarketRateUpdaterTests(unittest.TestCase):
         )
 
         with self.assertRaises(self.updater.MarketRateUpdateError) as context:
-            self.updater.parse_treasury_csv(duplicate_csv, TREASURY_1990_SOURCE_URL)
+            self.updater.parse_treasury_csv(duplicate_csv, TREASURY_HISTORICAL_SOURCE_URL)
 
         self.assertEqual(
             self.updater.MarketRateUpdateErrorCode.DUPLICATE_SOURCE_RECORD,

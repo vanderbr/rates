@@ -1,7 +1,10 @@
 {
   "name": "Daily Treasury Yield Curve Rates",
   "source": "United States Department of the Treasury",
-  "source_url_template": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all?field_tdr_date_value={year}&type=daily_treasury_yield_curve&page=&_format=csv",
+  "current_month_source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/current-month/par-yield-curve/csv/current-month.csv",
+  "source_url_template": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-yield-curve-rates-{year}.csv",
+  "source_url_template_first_year": 2024,
+  "historical_source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-yield-curve-rates-1990-2023.csv",
   "record_frequency": "business_day",
   "date_key": {
     "field": "date",

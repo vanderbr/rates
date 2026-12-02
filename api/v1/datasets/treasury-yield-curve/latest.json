@@ -3,26 +3,26 @@
   "schema_version": 1,
   "dataset_id": "treasury-yield-curve",
   "dataset_path": "treasury/treasury-yield-curve",
-  "record_key": "2026-11-30",
+  "record_key": "2026-12-01",
   "canonical_record_path": "treasury/treasury-yield-curve/by-year/2026-treasury-yield-curve.json",
   "canonical_manifest_path": "treasury/treasury-yield-curve/manifest.json",
   "record": {
-    "date": "2026-11-30",
+    "date": "2026-12-01",
     "par_yields_basis_points": [
-      428,
-      429,
-      431,
+      430,
       432,
-      440,
-      450,
-      464,
-      474,
-      474,
-      476,
-      483,
-      493,
-      535,
-      531
+      430,
+      432,
+      441,
+      452,
+      469,
+      484,
+      485,
+      489,
+      496,
+      506,
+      546,
+      541
     ]
   }
 }

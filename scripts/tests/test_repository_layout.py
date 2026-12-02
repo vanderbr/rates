@@ -131,9 +131,15 @@ STATIC_API_LOOKUPS = {
 }
 TREASURY_SOURCE_URL_TEMPLATE = (
     "https://home.treasury.gov/resource-center/data-chart-center/"
-    "interest-rates/daily-treasury-rates.csv/{year}/all?"
-    "field_tdr_date_value={year}&type=daily_treasury_yield_curve&page=&"
-    "_format=csv"
+    "interest-rates/daily-treasury-rate-archives/par-yield-curve-rates-{year}.csv"
+)
+TREASURY_CURRENT_MONTH_SOURCE_URL = (
+    "https://home.treasury.gov/resource-center/data-chart-center/"
+    "interest-rates/current-month/par-yield-curve/csv/current-month.csv"
+)
+TREASURY_HISTORICAL_SOURCE_URL = (
+    "https://home.treasury.gov/resource-center/data-chart-center/"
+    "interest-rates/daily-treasury-rate-archives/par-yield-curve-rates-1990-2023.csv"
 )
 DISALLOWED_SOURCE_PATTERNS = (
     re.compile(
@@ -288,15 +294,22 @@ class RepositoryLayoutTests(unittest.TestCase):
                 raise AssertionError(dataset_path)
             self.assertTrue(proto_file.startswith("proto/rates/v1/"), dataset_path)
 
-    def test_treasury_metadata_uses_csv_source_template(self) -> None:
+    def test_treasury_metadata_uses_current_month_and_archive_sources(self) -> None:
         metadata = self.load_json_object(
             REPO_ROOT / "treasury" / "treasury-yield-curve" / "metadata.json"
         )
 
         self.assertNotIn("source_url", metadata)
         self.assertEqual(
+            TREASURY_CURRENT_MONTH_SOURCE_URL, metadata.get("current_month_source_url")
+        )
+        self.assertEqual(
             TREASURY_SOURCE_URL_TEMPLATE,
             metadata.get("source_url_template"),
+        )
+        self.assertEqual(2024, metadata.get("source_url_template_first_year"))
+        self.assertEqual(
+            TREASURY_HISTORICAL_SOURCE_URL, metadata.get("historical_source_url")
         )
 
     def test_public_source_citations_do_not_use_context_pages(self) -> None:

@@ -13,7 +13,7 @@ import re
 import sys
 import tempfile
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from enum import Enum
 from http.client import HTTPException
@@ -26,6 +26,26 @@ from urllib.request import Request, urlopen
 
 
 TREASURY_START_YEAR = 1990
+TREASURY_HISTORICAL_LAST_YEAR = 2023
+TREASURY_ORIGIN = "https://home.treasury.gov"
+TREASURY_RATES_PATH = "/resource-center/data-chart-center/interest-rates"
+TREASURY_CURRENT_MONTH_CSV_PATH = (
+    f"{TREASURY_RATES_PATH}/current-month/par-yield-curve/csv/current-month.csv"
+)
+TREASURY_CURRENT_MONTH_SOURCE_URL = f"{TREASURY_ORIGIN}{TREASURY_CURRENT_MONTH_CSV_PATH}"
+TREASURY_ARCHIVE_PREFIX = (
+    f"{TREASURY_RATES_PATH}/daily-treasury-rate-archives/par-yield-curve-rates-"
+)
+TREASURY_HISTORICAL_CSV_PATH = (
+    f"{TREASURY_ARCHIVE_PREFIX}{TREASURY_START_YEAR}-{TREASURY_HISTORICAL_LAST_YEAR}.csv"
+)
+TREASURY_HISTORICAL_SOURCE_URL = f"{TREASURY_ORIGIN}{TREASURY_HISTORICAL_CSV_PATH}"
+TREASURY_ANNUAL_CSV_PATH_PATTERN = re.compile(
+    rf"{re.escape(TREASURY_ARCHIVE_PREFIX)}([0-9]{{4}})\.csv"
+)
+TREASURY_ANNUAL_SOURCE_URL_TEMPLATE = (
+    f"{TREASURY_ORIGIN}{TREASURY_ARCHIVE_PREFIX}{{year}}.csv"
+)
 DEFAULT_TREASURY_MANIFEST_PATH = Path("treasury/treasury-yield-curve/manifest.json")
 DEFAULT_TREASURY_YEAR_DIR = Path("treasury/treasury-yield-curve/by-year")
 MAX_RESPONSE_BYTES = 20_000_000
@@ -51,7 +71,9 @@ TREASURY_TENOR_COLUMNS = (
     ("30_year", "30 Yr"),
 )
 TREASURY_TENOR_KEYS = tuple(key for key, _header in TREASURY_TENOR_COLUMNS)
-TREASURY_HEADER_TO_KEY = {header: key for key, header in TREASURY_TENOR_COLUMNS}
+TREASURY_HEADER_TO_KEY = {
+    header.casefold(): key for key, header in TREASURY_TENOR_COLUMNS
+}
 
 NYFED_HEADERS = (
     "Effective Date",
@@ -89,6 +111,7 @@ class MarketRateUpdateErrorCode(Enum):
     INVALID_DATE = "invalid_date"
     INVALID_JSON = "invalid_json"
     INVALID_PERCENT = "invalid_percent"
+    STALE_TREASURY_SOURCE = "stale_treasury_source"
     UNKNOWN_DATASET = "unknown_dataset"
     WRITE_FAILED = "write_failed"
 
@@ -366,18 +389,9 @@ def build_treasury_source_url(year: int) -> str:
     if year < TREASURY_START_YEAR or year > current_year():
         raise MarketRateUpdateError(MarketRateUpdateErrorCode.INVALID_ARGUMENTS)
 
-    query = urlencode(
-        {
-            "field_tdr_date_value": str(year),
-            "type": "daily_treasury_yield_curve",
-            "page": "",
-            "_format": "csv",
-        }
-    )
-    return (
-        "https://home.treasury.gov/resource-center/data-chart-center/"
-        f"interest-rates/daily-treasury-rates.csv/{year}/all?{query}"
-    )
+    if year <= TREASURY_HISTORICAL_LAST_YEAR:
+        return TREASURY_HISTORICAL_SOURCE_URL
+    return TREASURY_ANNUAL_SOURCE_URL_TEMPLATE.format(year=year)
 
 
 def build_nyfed_source_url(dataset: NyFedRateDataset, end_date: date) -> str:
@@ -404,20 +418,35 @@ def current_utc_date() -> date:
     return datetime.now(UTC).date()
 
 
-def validate_treasury_source_url(source_url: str) -> None:
-    parsed = urlparse(source_url)
-    query = parse_qs(parsed.query, keep_blank_values=True)
-    if (
-        parsed.scheme != "https"
-        or parsed.netloc != "home.treasury.gov"
-        or not parsed.path.startswith(
-            "/resource-center/data-chart-center/interest-rates/"
-            "daily-treasury-rates.csv/"
-        )
-        or query.get("type") != ["daily_treasury_yield_curve"]
-        or query.get("_format") != ["csv"]
-    ):
+def validate_treasury_source_url(source_url: str) -> range | None:
+    """Return the covered years when the source URL fixes the available years."""
+    try:
+        parsed = urlparse(source_url)
+    except ValueError:
+        raise MarketRateUpdateError(MarketRateUpdateErrorCode.BAD_SOURCE_URL) from None
+    if parsed.scheme != "https" or parsed.netloc != "home.treasury.gov":
         raise MarketRateUpdateError(MarketRateUpdateErrorCode.BAD_SOURCE_URL)
+
+    if not (parsed.query or parsed.params or parsed.fragment):
+        if parsed.path == TREASURY_CURRENT_MONTH_CSV_PATH:
+            return None
+        if parsed.path == TREASURY_HISTORICAL_CSV_PATH:
+            return range(TREASURY_START_YEAR, TREASURY_HISTORICAL_LAST_YEAR + 1)
+        match = TREASURY_ANNUAL_CSV_PATH_PATTERN.fullmatch(parsed.path)
+        if match is not None:
+            year = int(match[1])
+            if TREASURY_HISTORICAL_LAST_YEAR < year <= current_year():
+                return range(year, year + 1)
+
+    # Older local JSON can still carry the retired URL as provenance.
+    if parsed.path.startswith(f"{TREASURY_RATES_PATH}/daily-treasury-rates.csv/"):
+        query = parse_qs(parsed.query, keep_blank_values=True)
+        if query.get("type") == ["daily_treasury_yield_curve"] and query.get(
+            "_format"
+        ) == ["csv"]:
+            return None
+
+    raise MarketRateUpdateError(MarketRateUpdateErrorCode.BAD_SOURCE_URL)
 
 
 def validate_nyfed_source_url(source_url: str, dataset: NyFedRateDataset) -> None:
@@ -490,9 +519,12 @@ def fetch_text(source_url: str) -> str:
 def parse_treasury_csv(
     csv_text: str, source_url: str
 ) -> list[TreasuryYieldCurveRecord]:
-    validate_treasury_source_url(source_url)
+    source_years = validate_treasury_source_url(source_url)
     reader = csv.DictReader(StringIO(csv_text))
-    fieldnames = normalize_csv_fieldnames(reader.fieldnames)
+    # The combined historical archive uses lower-case versions of the annual headers.
+    fieldnames = [
+        name.casefold() for name in normalize_csv_fieldnames(reader.fieldnames)
+    ]
     validate_treasury_headers(fieldnames)
     reader.fieldnames = fieldnames
 
@@ -504,13 +536,16 @@ def parse_treasury_csv(
         if is_blank_row(row):
             continue
 
-        record_date = parse_treasury_date(get_required_csv_value(row, "Date"))
+        record_date = parse_treasury_date(get_required_csv_value(row, "date"))
+        if source_years is not None and int(record_date[:4]) not in source_years:
+            raise MarketRateUpdateError(MarketRateUpdateErrorCode.INVALID_CSV)
         if record_date in seen_dates:
             raise MarketRateUpdateError(MarketRateUpdateErrorCode.DUPLICATE_SOURCE_RECORD)
 
-        rates: dict[str, int | None] = {}
-        for key, header in TREASURY_TENOR_COLUMNS:
-            rates[key] = parse_percent_basis_points(row.get(header, ""))
+        rates = {
+            key: parse_percent_basis_points(row.get(header))
+            for header, key in TREASURY_HEADER_TO_KEY.items()
+        }
 
         records.append(
             TreasuryYieldCurveRecord(
@@ -751,8 +786,8 @@ def normalize_csv_fieldnames(fieldnames: list[str] | None) -> list[str]:
 
 
 def validate_treasury_headers(fieldnames: list[str]) -> None:
-    allowed = {"Date", *TREASURY_HEADER_TO_KEY.keys()}
-    if "Date" not in fieldnames or len(set(fieldnames)) != len(fieldnames):
+    allowed = {"date", *TREASURY_HEADER_TO_KEY}
+    if "date" not in fieldnames or len(set(fieldnames)) != len(fieldnames):
         raise MarketRateUpdateError(MarketRateUpdateErrorCode.INVALID_CSV)
     if any(fieldname not in allowed for fieldname in fieldnames):
         raise MarketRateUpdateError(MarketRateUpdateErrorCode.INVALID_CSV)
@@ -1451,12 +1486,10 @@ def serialize_treasury_metadata() -> str:
     metadata = {
         "name": "Daily Treasury Yield Curve Rates",
         "source": "United States Department of the Treasury",
-        "source_url_template": (
-            "https://home.treasury.gov/resource-center/data-chart-center/"
-            "interest-rates/daily-treasury-rates.csv/{year}/all?"
-            "field_tdr_date_value={year}&type=daily_treasury_yield_curve&"
-            "page=&_format=csv"
-        ),
+        "current_month_source_url": TREASURY_CURRENT_MONTH_SOURCE_URL,
+        "source_url_template": TREASURY_ANNUAL_SOURCE_URL_TEMPLATE,
+        "source_url_template_first_year": TREASURY_HISTORICAL_LAST_YEAR + 1,
+        "historical_source_url": TREASURY_HISTORICAL_SOURCE_URL,
         "record_frequency": "business_day",
         "date_key": {
             "field": "date",
@@ -1624,17 +1657,49 @@ def write_if_changed(path: Path, content: str) -> bool:
     return True
 
 
+def parse_treasury_sources(
+    csv_texts: list[tuple[str, str]],
+    requested_years: set[int] | None,
+) -> list[TreasuryYieldCurveRecord]:
+    source_records = [
+        record
+        for source_url, csv_text in csv_texts
+        for record in parse_treasury_csv(csv_text, source_url)
+    ]
+    if requested_years is None:
+        return source_records
+
+    # Multiple requested years can share one archive, which can also contain unrequested years.
+    requested_records = [
+        record for record in source_records if int(record.date[:4]) in requested_years
+    ]
+    if {int(record.date[:4]) for record in requested_records} != requested_years:
+        raise MarketRateUpdateError(MarketRateUpdateErrorCode.INVALID_CSV)
+    return requested_records
+
+
 def update_treasury_from_csv_texts(
     csv_texts: list[tuple[str, str]],
     manifest_path: Path,
     year_dir: Path,
     write: bool,
+    *,
+    requested_years: set[int] | None = None,
 ) -> tuple[int, int, int, bool]:
-    legacy_data_path = manifest_path.parent / "rates.json"
-    existing_records = load_treasury_records(year_dir, legacy_data_path)
-    source_records: list[TreasuryYieldCurveRecord] = []
-    for source_url, csv_text in csv_texts:
-        source_records.extend(parse_treasury_csv(csv_text, source_url))
+    existing_records = load_treasury_records(year_dir, manifest_path.parent / "rates.json")
+    source_records = parse_treasury_sources(csv_texts, requested_years)
+    return apply_treasury_update(
+        existing_records, source_records, manifest_path, year_dir, write
+    )
+
+
+def apply_treasury_update(
+    existing_records: list[TreasuryYieldCurveRecord],
+    source_records: list[TreasuryYieldCurveRecord],
+    manifest_path: Path,
+    year_dir: Path,
+    write: bool,
+) -> tuple[int, int, int, bool]:
     merged_records, changed = merge_treasury_records(existing_records, source_records)
     if write:
         changed = write_year_sharded_dataset_files(
@@ -1688,14 +1753,75 @@ def update_nyfed_from_csv_text(
     return (len(source_records), len(existing_records), len(canonical_records), changed)
 
 
+def fetch_treasury_archives(years: list[int]) -> list[tuple[str, str]]:
+    source_urls = dict.fromkeys(build_treasury_source_url(year) for year in years)
+    return [(source_url, fetch_text(source_url)) for source_url in source_urls]
+
+
 def update_treasury_from_years(
     years: list[int], manifest_path: Path, year_dir: Path, write: bool
 ) -> tuple[int, int, int, bool]:
-    csv_texts = []
-    for year in years:
-        source_url = build_treasury_source_url(year)
-        csv_texts.append((source_url, fetch_text(source_url)))
-    return update_treasury_from_csv_texts(csv_texts, manifest_path, year_dir, write)
+    return update_treasury_from_csv_texts(
+        fetch_treasury_archives(years),
+        manifest_path,
+        year_dir,
+        write,
+        requested_years=set(years),
+    )
+
+
+def update_treasury_from_current_month(
+    manifest_path: Path, year_dir: Path, write: bool
+) -> tuple[int, int, int, bool]:
+    existing_records = load_treasury_records(year_dir, manifest_path.parent / "rates.json")
+    source_url = TREASURY_CURRENT_MONTH_SOURCE_URL
+    live_records = parse_treasury_csv(fetch_text(source_url), source_url)
+    first_live_date = date.fromisoformat(live_records[0].date)
+    last_live_date = date.fromisoformat(live_records[-1].date)
+    if (
+        (first_live_date.year, first_live_date.month)
+        != (last_live_date.year, last_live_date.month)
+        or first_live_date.year < TREASURY_START_YEAR
+        or last_live_date > current_utc_date()
+        or any(
+            all(rate is None for rate in record.par_yields_basis_points.values())
+            for record in live_records
+        )
+    ):
+        raise MarketRateUpdateError(MarketRateUpdateErrorCode.INVALID_CSV)
+
+    latest_saved = (
+        date.fromisoformat(existing_records[-1].date) if existing_records else None
+    )
+    if latest_saved is not None and latest_saved > last_live_date:
+        raise MarketRateUpdateError(MarketRateUpdateErrorCode.STALE_TREASURY_SOURCE)
+
+    # The live file rolls over with Treasury's first publication for the new month.
+    # Only use archives when that rollover could hide a date we have yet to save.
+    month_start = first_live_date.replace(day=1)
+    previous_month_end = month_start - timedelta(days=1)
+    if latest_saved is None or latest_saved < previous_month_end:
+        first_year = (
+            latest_saved.year if latest_saved is not None
+            else max(TREASURY_START_YEAR, month_start.year - 1)
+        )
+        years = list(range(first_year, previous_month_end.year + 1))
+        archive_records = parse_treasury_sources(
+            fetch_treasury_archives(years), set(years)
+        )
+        # An archive for the live year must have published through the rollover
+        # before we can conclude it contains every observation in the closed month.
+        if month_start.year in years and not any(
+            record.date == live_records[0].date for record in archive_records
+        ):
+            raise MarketRateUpdateError(MarketRateUpdateErrorCode.STALE_TREASURY_SOURCE)
+        cutoff = month_start.isoformat()
+        earlier_records = [record for record in archive_records if record.date < cutoff]
+        live_records = earlier_records + live_records
+
+    return apply_treasury_update(
+        existing_records, live_records, manifest_path, year_dir, write
+    )
 
 
 def update_nyfed_from_source(
@@ -1710,10 +1836,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         description="Fetch daily market rates and merge them into local JSON."
     )
     parser.add_argument("--dataset", choices=DATASET_CHOICES, default="all")
-    parser.add_argument("--backfill", action="store_true")
+    parser.add_argument("--backfill", action="store_true", help="Fetch Treasury archives.")
     parser.add_argument("--write", action="store_true")
-    parser.add_argument("--start-year", type=int, default=TREASURY_START_YEAR)
-    parser.add_argument("--end-year", type=int, default=current_year())
+    parser.add_argument("--start-year", type=int)
+    parser.add_argument("--end-year", type=int)
     parser.add_argument(
         "--treasury-manifest-path", type=Path, default=DEFAULT_TREASURY_MANIFEST_PATH
     )
@@ -1730,14 +1856,16 @@ def parse_cli_date(value: str) -> date:
 
 
 def treasury_years_for_args(args: argparse.Namespace) -> list[int]:
-    if args.start_year < TREASURY_START_YEAR or args.end_year > current_year():
+    start_year = args.start_year if args.start_year is not None else TREASURY_START_YEAR
+    end_year = args.end_year if args.end_year is not None else current_year()
+    if start_year < TREASURY_START_YEAR or end_year > current_year():
         raise MarketRateUpdateError(MarketRateUpdateErrorCode.INVALID_ARGUMENTS)
-    if args.start_year > args.end_year:
+    if start_year > end_year:
         raise MarketRateUpdateError(MarketRateUpdateErrorCode.INVALID_ARGUMENTS)
     if args.backfill:
-        return list(range(args.start_year, args.end_year + 1))
-    first_year = max(args.start_year, args.end_year - 1)
-    return list(range(first_year, args.end_year + 1))
+        return list(range(start_year, end_year + 1))
+    first_year = max(start_year, end_year - 1)
+    return list(range(first_year, end_year + 1))
 
 
 def nyfed_datasets_for_name(dataset_name: str) -> list[NyFedRateDataset]:
@@ -1754,12 +1882,17 @@ def main(argv: list[str]) -> int:
 
     try:
         if args.dataset in {"all", "treasury-yield-curve"}:
-            treasury_result = update_treasury_from_years(
-                years=treasury_years_for_args(args),
-                manifest_path=args.treasury_manifest_path,
-                year_dir=args.treasury_year_dir,
-                write=args.write,
-            )
+            if args.backfill or args.start_year is not None or args.end_year is not None:
+                treasury_result = update_treasury_from_years(
+                    treasury_years_for_args(args),
+                    args.treasury_manifest_path,
+                    args.treasury_year_dir,
+                    args.write,
+                )
+            else:
+                treasury_result = update_treasury_from_current_month(
+                    args.treasury_manifest_path, args.treasury_year_dir, args.write
+                )
             print_update_result("treasury_yield_curve_update", treasury_result)
 
         if args.dataset != "treasury-yield-curve":
