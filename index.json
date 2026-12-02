@@ -77,10 +77,10 @@
       "schema_id": "rates.treasury_yield_curve.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 9235,
+      "record_count": 9236,
       "manifest_path": "treasury/treasury-yield-curve/manifest.json",
       "manifest_bytes": 18055,
-      "manifest_sha256": "74bf4b2273bd966c9f391ceef40865405f28f4679132266e1014e43c9ce6f539"
+      "manifest_sha256": "26e01d0445bd71a489bbf1455cb2dd0b0eb7bf90278c3e11c0d6b82d96643ade"
     },
     {
       "dataset_path": "fed-funds",
@@ -88,10 +88,10 @@
       "schema_id": "rates.federal_funds.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 6636,
+      "record_count": 6637,
       "manifest_path": "fed-funds/manifest.json",
       "manifest_bytes": 12630,
-      "manifest_sha256": "6c4066c135244a339e5b6f1ab55006b06f38c5818426aa47d09386469c23cbdf"
+      "manifest_sha256": "fb1efa96560c2d590399dad43f8e6b2ae4e523eefcd72c4c97865c7dc98a048a"
     },
     {
       "dataset_path": "sofr",
