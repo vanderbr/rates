@@ -153,22 +153,22 @@
       "schema_id": "rates.treasury_yield_curve.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 9237,
+      "record_count": 9238,
       "canonical_manifest_path": "treasury/treasury-yield-curve/manifest.json",
       "latest": {
         "path": "datasets/treasury-yield-curve/latest.json",
         "bytes": 597,
-        "sha256": "5c80f9a9386687e1915f3bd585ffd311d67389ea416d7f3338163589de75938c",
-        "record_key": "2026-12-03",
+        "sha256": "63b346b9e56e9d13e9a031582885004416674f2e6ebc067082efd6b06da4d346",
+        "record_key": "2026-12-04",
         "canonical_record_path": "treasury/treasury-yield-curve/by-year/2026-treasury-yield-curve.json"
       },
       "lookup": {
         "path_template": "datasets/treasury-yield-curve/by-date/{date}.json",
         "key_field": "date",
-        "record_count": 9237,
-        "file_count": 9237,
+        "record_count": 9238,
+        "file_count": 9238,
         "first_key": "1990-01-02",
-        "last_key": "2026-12-03"
+        "last_key": "2026-12-04"
       }
     },
     {
@@ -177,22 +177,22 @@
       "schema_id": "rates.federal_funds.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 6638,
+      "record_count": 6639,
       "canonical_manifest_path": "fed-funds/manifest.json",
       "latest": {
         "path": "datasets/federal-funds/latest.json",
         "bytes": 356,
-        "sha256": "8b284f9cb5d274be1702c3f63a30048f9e3420cf1dc38acc0d3efe49a780b9a2",
-        "record_key": "2026-12-02",
+        "sha256": "83bd44ce769b880d5caa56be860e3609be944c10e1afd3fb1efc82b48cbde3a2",
+        "record_key": "2026-12-03",
         "canonical_record_path": "fed-funds/by-year/2026-fed-funds.json"
       },
       "lookup": {
         "path_template": "datasets/federal-funds/by-date/{date}.json",
         "key_field": "date",
-        "record_count": 6638,
-        "file_count": 6638,
+        "record_count": 6639,
+        "file_count": 6639,
         "first_key": "2000-07-03",
-        "last_key": "2026-12-02"
+        "last_key": "2026-12-03"
       }
     },
     {
@@ -201,22 +201,22 @@
       "schema_id": "rates.sofr.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 2165,
+      "record_count": 2166,
       "canonical_manifest_path": "sofr/manifest.json",
       "latest": {
         "path": "datasets/sofr/latest.json",
         "bytes": 511,
-        "sha256": "3bd507e1288a31bdf2a05f825e2febd902765868cd078cb284a1a9b3aef8dfa1",
-        "record_key": "2026-12-02",
+        "sha256": "be4862eeca50613a12fa67e7718ec18b6011bc73f70a557095c03319dec4a80e",
+        "record_key": "2026-12-03",
         "canonical_record_path": "sofr/by-year/2026-sofr.json"
       },
       "lookup": {
         "path_template": "datasets/sofr/by-date/{date}.json",
         "key_field": "date",
-        "record_count": 2165,
-        "file_count": 2165,
+        "record_count": 2166,
+        "file_count": 2166,
         "first_key": "2018-04-02",
-        "last_key": "2026-12-02"
+        "last_key": "2026-12-03"
       }
     },
     {
@@ -225,22 +225,22 @@
       "schema_id": "rates.sofr_30d_average.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 1688,
+      "record_count": 1689,
       "canonical_manifest_path": "sofr/sofr-30d-average/manifest.json",
       "latest": {
         "path": "datasets/sofr-30d-average/latest.json",
         "bytes": 427,
-        "sha256": "6540ac925d0b9384708841d8551e261d369011e2a2968f78c60c9ea3112c89a4",
-        "record_key": "2026-12-03",
+        "sha256": "5833fb9000f1e3d7ed88cdbcbb401f917610fa59671feda550e141c1b3c9891a",
+        "record_key": "2026-12-04",
         "canonical_record_path": "sofr/sofr-30d-average/by-year/2026-sofr-30d-average.json"
       },
       "lookup": {
         "path_template": "datasets/sofr-30d-average/by-date/{date}.json",
         "key_field": "date",
-        "record_count": 1688,
-        "file_count": 1688,
+        "record_count": 1689,
+        "file_count": 1689,
         "first_key": "2020-03-02",
-        "last_key": "2026-12-03"
+        "last_key": "2026-12-04"
       }
     },
     {
@@ -249,22 +249,22 @@
       "schema_id": "rates.sofr_90d_average.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 1688,
+      "record_count": 1689,
       "canonical_manifest_path": "sofr/sofr-90d-average/manifest.json",
       "latest": {
         "path": "datasets/sofr-90d-average/latest.json",
         "bytes": 427,
-        "sha256": "df50b383ee3800b1b60db24ad99952635f85ffcee02ea4052cd438d1d8c85836",
-        "record_key": "2026-12-03",
+        "sha256": "3a6c6efd22467a63afa4975a25fcafc155c37adb85faace6adcd945ef3422c49",
+        "record_key": "2026-12-04",
         "canonical_record_path": "sofr/sofr-90d-average/by-year/2026-sofr-90d-average.json"
       },
       "lookup": {
         "path_template": "datasets/sofr-90d-average/by-date/{date}.json",
         "key_field": "date",
-        "record_count": 1688,
-        "file_count": 1688,
+        "record_count": 1689,
+        "file_count": 1689,
         "first_key": "2020-03-02",
-        "last_key": "2026-12-03"
+        "last_key": "2026-12-04"
       }
     },
     {
@@ -273,22 +273,22 @@
       "schema_id": "rates.sofr_180d_average.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 1688,
+      "record_count": 1689,
       "canonical_manifest_path": "sofr/sofr-180d-average/manifest.json",
       "latest": {
         "path": "datasets/sofr-180d-average/latest.json",
         "bytes": 433,
-        "sha256": "d1b668d31496c7220053e684b0cc1688c203235668dbfd6210083fe0b1a7f983",
-        "record_key": "2026-12-03",
+        "sha256": "903527bedd4813d855a74effac2cf4becf89fb0aaaf6525641375b3c5232cff5",
+        "record_key": "2026-12-04",
         "canonical_record_path": "sofr/sofr-180d-average/by-year/2026-sofr-180d-average.json"
       },
       "lookup": {
         "path_template": "datasets/sofr-180d-average/by-date/{date}.json",
         "key_field": "date",
-        "record_count": 1688,
-        "file_count": 1688,
+        "record_count": 1689,
+        "file_count": 1689,
         "first_key": "2020-03-02",
-        "last_key": "2026-12-03"
+        "last_key": "2026-12-04"
       }
     },
     {
@@ -297,22 +297,22 @@
       "schema_id": "rates.sofr_index.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 1688,
+      "record_count": 1689,
       "canonical_manifest_path": "sofr/sofr-index/manifest.json",
       "latest": {
         "path": "datasets/sofr-index/latest.json",
         "bytes": 388,
-        "sha256": "b6f090182d914b0755f34206cf8d50f5923ec46b3a3f7793fb3587a9f2b48bb6",
-        "record_key": "2026-12-03",
+        "sha256": "74ff969f2d1bd74662d6d01bfe58fb9124d7f45e9b29add06e4e0e10b48331eb",
+        "record_key": "2026-12-04",
         "canonical_record_path": "sofr/sofr-index/by-year/2026-sofr-index.json"
       },
       "lookup": {
         "path_template": "datasets/sofr-index/by-date/{date}.json",
         "key_field": "date",
-        "record_count": 1688,
-        "file_count": 1688,
+        "record_count": 1689,
+        "file_count": 1689,
         "first_key": "2020-03-02",
-        "last_key": "2026-12-03"
+        "last_key": "2026-12-04"
       }
     },
     {
