@@ -3,7 +3,7 @@
   "schema_id": "rates.sofr_index.v1",
   "schema_version": 1,
   "record_storage": "by_year",
-  "record_count": 1689,
+  "record_count": 1690,
   "proto": {
     "file": "proto/rates/v1/sofr_index.proto",
     "message": "rates.v1.SofrIndexFile"
@@ -83,17 +83,17 @@
     },
     {
       "path": "by-year/2026-sofr-index.json",
-      "bytes": 18483,
-      "sha256": "5b0cea45a9d017a3d9a8129c37df842ad3a45859e7d777b85584cbd8d98beebf",
+      "bytes": 18563,
+      "sha256": "39d696c0f83a593e89651ebbd561e9fb4f36f700d017e4052ec8ed75567b720d",
       "protobuf_path": "protobuf/2026-sofr-index.pb",
-      "protobuf_bytes": 4410,
-      "protobuf_sha256": "a2f370df1511bea30f3bf1fd133ac32885a26d61b01a72bedbe27a66e09de781",
+      "protobuf_bytes": 4429,
+      "protobuf_sha256": "981b80b0dee4373da19f93de2e2779e284b154727d5913327bb97a6ba698e07a",
       "year": "2026",
-      "record_count": 231,
+      "record_count": 232,
       "first_date": "2026-01-02",
-      "last_date": "2026-12-04"
+      "last_date": "2026-12-07"
     }
   ],
   "first_date": "2020-03-02",
-  "last_date": "2026-12-04"
+  "last_date": "2026-12-07"
 }
