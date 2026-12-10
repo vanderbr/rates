@@ -3,7 +3,7 @@
   "schema_id": "rates.sofr_180d_average.v1",
   "schema_version": 1,
   "record_storage": "by_year",
-  "record_count": 1692,
+  "record_count": 1693,
   "proto": {
     "file": "proto/rates/v1/sofr_average.proto",
     "message": "rates.v1.SofrAverageFile"
@@ -83,17 +83,17 @@
     },
     {
       "path": "by-year/2026-sofr-180d-average.json",
-      "bytes": 21063,
-      "sha256": "1dd7d870dca11f0933175070408412f627427fd5f9cd8064dccd0931873c9ee5",
+      "bytes": 21153,
+      "sha256": "7ce000ac3575e153ee2d2de3714b42f195e8d475249f6bc52a71de46de9e38d6",
       "protobuf_path": "protobuf/2026-sofr-180d-average.pb",
-      "protobuf_bytes": 4240,
-      "protobuf_sha256": "37c7e0754425b25ddf00adb2dd69f80e1592946c6e0d3284649487230f4799ca",
+      "protobuf_bytes": 4258,
+      "protobuf_sha256": "cd72244e18ed6e5a7f14df83c94d538ebce92168eb3dcc1b1fcc4b72b85650c0",
       "year": "2026",
-      "record_count": 234,
+      "record_count": 235,
       "first_date": "2026-01-02",
-      "last_date": "2026-12-09"
+      "last_date": "2026-12-10"
     }
   ],
   "first_date": "2020-03-02",
-  "last_date": "2026-12-09"
+  "last_date": "2026-12-10"
 }
