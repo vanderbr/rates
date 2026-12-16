@@ -153,22 +153,22 @@
       "schema_id": "rates.treasury_yield_curve.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 9245,
+      "record_count": 9246,
       "canonical_manifest_path": "treasury/treasury-yield-curve/manifest.json",
       "latest": {
         "path": "datasets/treasury-yield-curve/latest.json",
         "bytes": 597,
-        "sha256": "f2f5b53aec6616dc8e0cfdf6bb5983b6f52ef6c0cb6928d0d471ca937d20fe6d",
-        "record_key": "2026-12-15",
+        "sha256": "8ecf9ae470b500a1c0769231f1f1d318433d9f3476b4264c8f1bc3f5a8774d7c",
+        "record_key": "2026-12-16",
         "canonical_record_path": "treasury/treasury-yield-curve/by-year/2026-treasury-yield-curve.json"
       },
       "lookup": {
         "path_template": "datasets/treasury-yield-curve/by-date/{date}.json",
         "key_field": "date",
-        "record_count": 9245,
-        "file_count": 9245,
+        "record_count": 9246,
+        "file_count": 9246,
         "first_key": "1990-01-02",
-        "last_key": "2026-12-15"
+        "last_key": "2026-12-16"
       }
     },
     {
@@ -177,22 +177,22 @@
       "schema_id": "rates.federal_funds.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 6646,
+      "record_count": 6647,
       "canonical_manifest_path": "fed-funds/manifest.json",
       "latest": {
         "path": "datasets/federal-funds/latest.json",
         "bytes": 356,
-        "sha256": "8da9dab73d9cd82b0d23798e5443ce9d383ce8e83891280a70acf64784627716",
-        "record_key": "2026-12-14",
+        "sha256": "efca742dc416234546535b8d4a01c506505080c46428dc0dcbe344834f07b0dd",
+        "record_key": "2026-12-15",
         "canonical_record_path": "fed-funds/by-year/2026-fed-funds.json"
       },
       "lookup": {
         "path_template": "datasets/federal-funds/by-date/{date}.json",
         "key_field": "date",
-        "record_count": 6646,
-        "file_count": 6646,
+        "record_count": 6647,
+        "file_count": 6647,
         "first_key": "2000-07-03",
-        "last_key": "2026-12-14"
+        "last_key": "2026-12-15"
       }
     },
     {
