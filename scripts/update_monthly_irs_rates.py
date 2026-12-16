@@ -126,14 +126,23 @@ def reconcile(
     through = max(today.strftime("%Y-%m"), max(rate_months), max(afr_months))
     check_coverage(rate_months, FIRST_SECTION_MONTH, through)
     check_coverage(afr_months, FIRST_AFR_MONTH, through)
-    # A late HTML update must agree with previously archived Table 1 values.
+    # The IRS page rolls forward. Check archived months too, so a stale
+    # supporting value cannot survive after its HTML row disappears.
     by_month = {r.effective_month: r for r in afrs}
-    for row in table:
+    for row in rates:
+        if row.effective_month < FIRST_AFR_MONTH:
+            continue
         afr = by_month.get(row.effective_month)
         if afr is None:
             raise AfrUpdateError(AfrUpdateErrorCode.MISSING_MONTH)
         annual = afr.applicable_federal_rates["mid_term"]["afr_120"]["annual"]
-        if row.midterm_afr_120_basis_points != annual:
+        expected_rate = (
+            (annual + RATE_INCREMENT_BP // 2) // RATE_INCREMENT_BP
+        ) * RATE_INCREMENT_BP
+        if (
+            row.midterm_afr_120_basis_points != annual
+            or row.section_7520_rate_basis_points != expected_rate
+        ):
             raise AfrUpdateError(AfrUpdateErrorCode.CONFLICTING_RECORD)
 
     if write:

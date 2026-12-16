@@ -53,6 +53,20 @@ class MonthlyRatesTests(unittest.TestCase):
         download.assert_called_once_with(URL)
         extract.assert_called_once_with(PDF)
 
+    def test_archived_month_outside_html_must_match_afr(self) -> None:
+        for row in (
+            replace(self.row, midterm_afr_120_basis_points=496),
+            replace(self.row, section_7520_rate_basis_points=480),
+        ):
+            with self.subTest(row=row), patch.object(
+                monthly.section, "load_existing_records", return_value=[row]
+            ), patch.object(
+                monthly.store, "load_existing_records", return_value=[self.afr]
+            ), self.assertRaises(AfrUpdateError) as caught:
+                monthly.reconcile(self.root, MONTH, [], [], Mock(), Mock(), True)
+            self.assertEqual(caught.exception.code, AfrUpdateErrorCode.CONFLICTING_RECORD)
+            self.assertEqual([], list(self.root.iterdir()))
+
     def test_ruling_arrives_before_html(self) -> None:
         result = monthly.reconcile(
             self.root, MONTH, [], [URL], lambda _: PDF, lambda _: self.text, True
