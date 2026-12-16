@@ -19,6 +19,7 @@ class AfrUpdateErrorCode(Enum):
     INVALID_ARGUMENTS = "invalid_arguments"
     INVALID_JSON = "invalid_json"
     INVALID_PERCENT = "invalid_percent"
+    MISSING_MONTH = "missing_month"
     MISSING_FIELD = "missing_field"
     NO_PDF_LINKS = "no_pdf_links"
     PDF_TEXT_EXTRACTION_FAILED = "pdf_text_extraction_failed"

@@ -131,11 +131,12 @@ def extract_pdf_text(pdf_bytes: bytes) -> str:
             subprocess.run(
                 [pdftotext, "-layout", str(input_path), str(output_path)],
                 check=True,
+                timeout=REQUEST_TIMEOUT_SECONDS,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
             return output_path.read_text(encoding="utf-8")
-    except (OSError, subprocess.CalledProcessError, UnicodeDecodeError):
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
         raise AfrUpdateError(AfrUpdateErrorCode.PDF_TEXT_EXTRACTION_FAILED) from None
 
 

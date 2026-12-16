@@ -920,6 +920,121 @@
     }
   },
   {
+    "effective_month": "2026-09",
+    "applicable_federal_rates": {
+      "short_term": {
+        "afr": {
+          "annual": 418,
+          "semiannual": 414,
+          "quarterly": 412,
+          "monthly": 410
+        },
+        "afr_110": {
+          "annual": 460,
+          "semiannual": 455,
+          "quarterly": 452,
+          "monthly": 451
+        },
+        "afr_120": {
+          "annual": 503,
+          "semiannual": 497,
+          "quarterly": 494,
+          "monthly": 492
+        },
+        "afr_130": {
+          "annual": 545,
+          "semiannual": 538,
+          "quarterly": 534,
+          "monthly": 532
+        }
+      },
+      "mid_term": {
+        "afr": {
+          "annual": 449,
+          "semiannual": 444,
+          "quarterly": 442,
+          "monthly": 440
+        },
+        "afr_110": {
+          "annual": 494,
+          "semiannual": 488,
+          "quarterly": 485,
+          "monthly": 483
+        },
+        "afr_120": {
+          "annual": 540,
+          "semiannual": 533,
+          "quarterly": 529,
+          "monthly": 527
+        },
+        "afr_130": {
+          "annual": 585,
+          "semiannual": 577,
+          "quarterly": 573,
+          "monthly": 570
+        },
+        "afr_150": {
+          "annual": 677,
+          "semiannual": 666,
+          "quarterly": 661,
+          "monthly": 657
+        },
+        "afr_175": {
+          "annual": 792,
+          "semiannual": 777,
+          "quarterly": 770,
+          "monthly": 765
+        }
+      },
+      "long_term": {
+        "afr": {
+          "annual": 512,
+          "semiannual": 506,
+          "quarterly": 503,
+          "monthly": 501
+        },
+        "afr_110": {
+          "annual": 565,
+          "semiannual": 557,
+          "quarterly": 553,
+          "monthly": 551
+        },
+        "afr_120": {
+          "annual": 616,
+          "semiannual": 607,
+          "quarterly": 602,
+          "monthly": 599
+        },
+        "afr_130": {
+          "annual": 669,
+          "semiannual": 658,
+          "quarterly": 653,
+          "monthly": 649
+        }
+      }
+    },
+    "adjusted_applicable_federal_rates": {
+      "short_term": {
+        "annual": 316,
+        "semiannual": 314,
+        "quarterly": 313,
+        "monthly": 312
+      },
+      "mid_term": {
+        "annual": 340,
+        "semiannual": 337,
+        "quarterly": 336,
+        "monthly": 335
+      },
+      "long_term": {
+        "annual": 388,
+        "semiannual": 384,
+        "quarterly": 382,
+        "monthly": 381
+      }
+    }
+  },
+  {
     "effective_month": "2026-10",
     "applicable_federal_rates": {
       "short_term": {
@@ -1031,6 +1146,121 @@
         "semiannual": 391,
         "quarterly": 389,
         "monthly": 388
+      }
+    }
+  },
+  {
+    "effective_month": "2026-11",
+    "applicable_federal_rates": {
+      "short_term": {
+        "afr": {
+          "annual": 467,
+          "semiannual": 462,
+          "quarterly": 459,
+          "monthly": 458
+        },
+        "afr_110": {
+          "annual": 514,
+          "semiannual": 508,
+          "quarterly": 505,
+          "monthly": 503
+        },
+        "afr_120": {
+          "annual": 562,
+          "semiannual": 554,
+          "quarterly": 550,
+          "monthly": 548
+        },
+        "afr_130": {
+          "annual": 610,
+          "semiannual": 601,
+          "quarterly": 597,
+          "monthly": 594
+        }
+      },
+      "mid_term": {
+        "afr": {
+          "annual": 508,
+          "semiannual": 502,
+          "quarterly": 499,
+          "monthly": 497
+        },
+        "afr_110": {
+          "annual": 560,
+          "semiannual": 552,
+          "quarterly": 548,
+          "monthly": 546
+        },
+        "afr_120": {
+          "annual": 611,
+          "semiannual": 602,
+          "quarterly": 598,
+          "monthly": 595
+        },
+        "afr_130": {
+          "annual": 664,
+          "semiannual": 653,
+          "quarterly": 648,
+          "monthly": 644
+        },
+        "afr_150": {
+          "annual": 767,
+          "semiannual": 753,
+          "quarterly": 746,
+          "monthly": 741
+        },
+        "afr_175": {
+          "annual": 898,
+          "semiannual": 879,
+          "quarterly": 870,
+          "monthly": 863
+        }
+      },
+      "long_term": {
+        "afr": {
+          "annual": 552,
+          "semiannual": 545,
+          "quarterly": 541,
+          "monthly": 539
+        },
+        "afr_110": {
+          "annual": 609,
+          "semiannual": 600,
+          "quarterly": 596,
+          "monthly": 593
+        },
+        "afr_120": {
+          "annual": 665,
+          "semiannual": 654,
+          "quarterly": 649,
+          "monthly": 645
+        },
+        "afr_130": {
+          "annual": 722,
+          "semiannual": 709,
+          "quarterly": 703,
+          "monthly": 699
+        }
+      }
+    },
+    "adjusted_applicable_federal_rates": {
+      "short_term": {
+        "annual": 354,
+        "semiannual": 351,
+        "quarterly": 349,
+        "monthly": 348
+      },
+      "mid_term": {
+        "annual": 385,
+        "semiannual": 381,
+        "quarterly": 379,
+        "monthly": 378
+      },
+      "long_term": {
+        "annual": 418,
+        "semiannual": 414,
+        "quarterly": 412,
+        "monthly": 410
       }
     }
   },

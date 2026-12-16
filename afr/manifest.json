@@ -3,7 +3,7 @@
   "schema_id": "rates.applicable_federal_rates.v1",
   "schema_version": 1,
   "record_storage": "by_year",
-  "record_count": 358,
+  "record_count": 360,
   "proto": {
     "file": "proto/rates/v1/applicable_federal_rates.proto",
     "message": "rates.v1.ApplicableFederalRatesFile"
@@ -359,13 +359,13 @@
     },
     {
       "path": "by-year/2026-afr.json",
-      "bytes": 25393,
-      "sha256": "d72c4ccb099d79f80c215386254d92eb8a2b91c259f9c53ca2b650bc5c65ed93",
+      "bytes": 30471,
+      "sha256": "9987d73dcf75072c52c71b231d294a6b5d78178b5744e39cb40234862d4c3b5e",
       "protobuf_path": "protobuf/2026-afr.pb",
-      "protobuf_bytes": 2615,
-      "protobuf_sha256": "38cf557166b1340503d9c7d2e5014b8cb9148fbffbf573333377be87767cba7f",
+      "protobuf_bytes": 3131,
+      "protobuf_sha256": "a4eb400c6b30f62d3e7c315ae8e7e872cdc23d4f6e8fc60325ac9c25effb9a9b",
       "year": "2026",
-      "record_count": 10,
+      "record_count": 12,
       "first_effective_month": "2026-01",
       "last_effective_month": "2026-12"
     }

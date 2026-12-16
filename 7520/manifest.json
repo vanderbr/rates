@@ -3,7 +3,7 @@
   "schema_id": "rates.section_7520_rates.v1",
   "schema_version": 1,
   "record_storage": "by_year",
-  "record_count": 371,
+  "record_count": 372,
   "proto": {
     "file": "proto/rates/v1/section_7520_rates.proto",
     "message": "rates.v1.Section7520RateFile"
@@ -371,17 +371,17 @@
     },
     {
       "path": "by-year/2026-section-7520-rates.json",
-      "bytes": 1389,
-      "sha256": "8967e7e3aaca377ada0dd4c08344d6ec442d15b300a1fdc6fbfce551e9f99b94",
+      "bytes": 1515,
+      "sha256": "6287461aeab3e497b5fb089185e68d6ca664fc0a1e183b2aae608226e6383c5e",
       "protobuf_path": "protobuf/2026-section-7520-rates.pb",
-      "protobuf_bytes": 216,
-      "protobuf_sha256": "f4664fad7eaa363944fac8cac9f6771612643bcb7ec2bb37c4e99dc46b5cfa6c",
+      "protobuf_bytes": 233,
+      "protobuf_sha256": "8ab1df1b4f9f545355823ddb8267c5d9f0c3c9c76a2eac1b41224a8312b0ed16",
       "year": "2026",
-      "record_count": 11,
+      "record_count": 12,
       "first_effective_month": "2026-01",
-      "last_effective_month": "2026-11"
+      "last_effective_month": "2026-12"
     }
   ],
   "first_effective_month": "1996-01",
-  "last_effective_month": "2026-11"
+  "last_effective_month": "2026-12"
 }

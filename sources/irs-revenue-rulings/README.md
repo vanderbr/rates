@@ -5,7 +5,9 @@ AFR and Section 7520 revenue rulings, listed by rate month.
 | Rate month | Rates covered | Revenue ruling | Link |
 | --- | --- | --- | --- |
 | 2026-12 | AFR, Section 7520 | Rev. Rul. 2026-24 | [PDF](by-year/2026/2026-12_afr-7520_rev-rul-2026-24_rr-26-24.pdf) |
+| 2026-11 | AFR, Section 7520 | Rev. Rul. 2026-21 | [PDF](by-year/2026/2026-11_afr-7520_rev-rul-2026-21_rr-26-21.pdf) |
 | 2026-10 | AFR, Section 7520 | Rev. Rul. 2026-19 | [PDF](by-year/2026/2026-10_afr-7520_rev-rul-2026-19_rr-26-19.pdf) |
+| 2026-09 | AFR, Section 7520 | Rev. Rul. 2026-17 | [PDF](by-year/2026/2026-09_afr-7520_rev-rul-2026-17_rr-26-17.pdf) |
 | 2026-08 | AFR, Section 7520 | Rev. Rul. 2026-13 | [PDF](by-year/2026/2026-08_afr-7520_rev-rul-2026-13_rr-26-13.pdf) |
 | 2026-07 | AFR, Section 7520 | Rev. Rul. 2026-12 | [PDF](by-year/2026/2026-07_afr-7520_rev-rul-2026-12_rr-26-12.pdf) |
 | 2026-06 | AFR, Section 7520 | Rev. Rul. 2026-11 | [PDF](by-year/2026/2026-06_afr-7520_rev-rul-2026-11_rr-26-11.pdf) |

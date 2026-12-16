@@ -123,6 +123,14 @@ Year-sharded datasets use:
 Use the manifest `years[].path` values as the source of truth. Examples include
 `7520/by-year/YYYY-section-7520-rates.json` and `afr/by-year/YYYY-afr.json`.
 
+The daily IRS workflow runs `python3 -B -m scripts.update_monthly_irs_rates --write`
+followed by `make artifacts`. Omit `--write` to check sources without changing
+files. The updater uses both the Section 7520 table and the AFR ruling index.
+It checks the effective month and ruling number, reads the published valuation
+rate from Table 5, and compares it with the annual 120% midterm AFR in Table 1.
+Conflicting values or missing months through the current New York month stop
+publication. The workflow does not substitute an earlier month's rate.
+
 Actuarial factor datasets are sharded by valuation rate:
 
 ```text

@@ -322,10 +322,10 @@ def parse_percent_basis_points(value: str) -> int:
     except InvalidOperation:
         raise UpdateSection7520RatesError(UpdateErrorCode.INVALID_RATE) from None
 
+    if not percent.is_finite() or percent < 0 or percent > 1000:
+        raise UpdateSection7520RatesError(UpdateErrorCode.INVALID_RATE)
     basis_points = percent * Decimal(100)
     if basis_points != basis_points.to_integral_value():
-        raise UpdateSection7520RatesError(UpdateErrorCode.INVALID_RATE)
-    if basis_points < 0 or basis_points > Decimal(100_000):
         raise UpdateSection7520RatesError(UpdateErrorCode.INVALID_RATE)
 
     return int(basis_points)
