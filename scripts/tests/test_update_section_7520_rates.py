@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import json
 import io
 import sys
 import tempfile
@@ -65,6 +67,32 @@ class Section7520RateUpdaterTests(unittest.TestCase):
         records = self.updater.parse_section_7520_records(html, SOURCE_URL)
 
         self.assertEqual("Rev. Rul. 2026-2", records[0].revenue_ruling)
+
+    def test_1996_rulings_use_verified_bulletins(self) -> None:
+        # A valid PDF from the following week can pass a manifest integrity
+        # check. Pin the two bulletins whose Table 5 we verified directly.
+        expected = {
+            "1996-04": ("14", "96039c9b9d4d191b014e2aab1cdaba877ed24ceb40c031b0cc6a8486466ba6ad"),
+            "1996-09": ("36", "e358588774e4d1bfa9863c5b035ce8118f1bbdef2d85b548b12e0908ce6f139a"),
+        }
+        archive = REPO_ROOT / "sources" / "irs-revenue-rulings"
+        manifest = json.loads((archive / "manifest.json").read_text(encoding="utf-8"))
+        records = {
+            row.effective_month: row
+            for row in self.updater.static_1996_section_7520_records()
+        }
+        for month, (issue, digest) in expected.items():
+            with self.subTest(month=month):
+                url = f"https://www.irs.gov/pub/irs-irbs/irb96-{issue}.pdf"
+                self.assertEqual(records[month].source_url, url)
+                matches = [e for e in manifest["entries"] if month in e["periods"]]
+                self.assertEqual(len(matches), 1)
+                entry = matches[0]
+                self.assertEqual(entry["source_url"], url)
+                self.assertEqual(entry["sha256"], digest)
+                pdf = (archive / entry["path"]).read_bytes()
+                self.assertEqual(len(pdf), entry["bytes"])
+                self.assertEqual(hashlib.sha256(pdf).hexdigest(), digest)
 
     def test_static_1996_backfill_records_are_complete(self) -> None:
         records = self.updater.static_1996_section_7520_records()
