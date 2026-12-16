@@ -77,10 +77,10 @@
       "schema_id": "rates.treasury_yield_curve.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 9244,
+      "record_count": 9245,
       "manifest_path": "treasury/treasury-yield-curve/manifest.json",
       "manifest_bytes": 18055,
-      "manifest_sha256": "6ec679d56e8955f69847ac1a9f57190031a193fdc965744d9a3dadf83b325bd2"
+      "manifest_sha256": "188dbe191432471b518798421e0c9cef8049c9f033fac7d3e720ba1d4088d2e0"
     },
     {
       "dataset_path": "fed-funds",
