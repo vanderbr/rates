@@ -22,6 +22,12 @@ Applicable federal rate for determining the present value of an
 annuity, an interest for life or a term of years, or a remainder or
 reversionary interest 5.00%
 """
+LATER_TABLES = """
+REV. RUL. 2026-11 TABLE 6
+Deemed rate of return for transfers to pooled income funds 4.2%
+REV. RUL. 2026-11 TABLE 7
+Average of the applicable federal mid-term rates 3.87% rounded to 4%.
+"""
 PDF = b"%PDF-1.7\nfixture\n%%EOF\n"
 MONTH = date(2026, 6, 1)
 
@@ -43,6 +49,22 @@ class MonthlyRatesTests(unittest.TestCase):
         self.assertEqual(URL, monthly.ruling_url(self.row))
         may = replace(self.row, revenue_ruling="Rev. Rul. 2026-9")
         self.assertTrue(monthly.ruling_url(may).endswith("/rr-26-09.pdf"))
+
+    def test_table_five_ends_before_supplemental_tables(self) -> None:
+        # January rulings can include unrelated rates on the same page.
+        rate = monthly.published_section_rate(self.text + LATER_TABLES, self.afr)
+        self.assertTrue(rate.has_same_published_values(self.row))
+
+    def test_table_boundary_cannot_supply_or_hide_a_rate(self) -> None:
+        for case, text in enumerate((
+            self.text.replace("5.00%", "") + "\nREV. RUL. 2026-11 TABLE 6\n5.00%",
+            self.text + "6.20%\n" + LATER_TABLES,
+            self.text + LATER_TABLES.replace("2026-11 TABLE 6", "2026-12 TABLE 6"),
+            self.text + LATER_TABLES.replace("TABLE 6", "TABLE 60"),
+        )):
+            with self.subTest(case=case), self.assertRaises(AfrUpdateError) as caught:
+                monthly.published_section_rate(text, self.afr)
+            self.assertEqual(AfrUpdateErrorCode.INVALID_PERCENT, caught.exception.code)
 
     def test_omitted_index_link_is_recovered_and_rerun_needs_no_pdf(self) -> None:
         download = Mock(return_value=PDF)
