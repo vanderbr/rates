@@ -54,6 +54,13 @@ def published_section_rate(text: str, afr: AfrRateRecord) -> section.Section7520
     month = section.parse_valuation_month(body[0].removeprefix(RATE_HEADING))
     if month != afr.effective_month or afr.revenue_ruling != f"Rev. Rul. {ruling.group(1)}":
         raise AfrUpdateError(AfrUpdateErrorCode.CONFLICTING_RECORD)
+    # January rulings may continue with unrelated percentages on the same
+    # page. Only a complete Table 6 heading for this ruling ends Table 5.
+    next_heading = f"REV. RUL. {ruling.group(1)} TABLE 6"
+    for position, line in enumerate(body[1:], start=1):
+        if line.upper() == next_heading:
+            body = body[:position]
+            break
     paragraph = " ".join(body[1:])
     values = PERCENT.findall(paragraph)
     if len(values) != 1 or paragraph.count("%") != 1 or "reversionary interest" not in paragraph:
