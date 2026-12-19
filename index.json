@@ -11,10 +11,10 @@
       "schema_id": "rates.section_7520_rates.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 372,
+      "record_count": 373,
       "manifest_path": "7520/manifest.json",
-      "manifest_bytes": 15441,
-      "manifest_sha256": "c6c3542d117d7b2052ef019a2597d6eaec04c5360b26d606bd987434a0e895d4"
+      "manifest_bytes": 15924,
+      "manifest_sha256": "a0e469c887564788c2091751d257e255ca2eb64676fa30fb6a72c35f1a2ff9c6"
     },
     {
       "dataset_path": "afr",
@@ -22,10 +22,10 @@
       "schema_id": "rates.applicable_federal_rates.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 360,
+      "record_count": 361,
       "manifest_path": "afr/manifest.json",
-      "manifest_bytes": 14140,
-      "manifest_sha256": "45872a1d7897b13e161de11c34c27bf49866e835281574174fe5a22d8b580432"
+      "manifest_bytes": 14595,
+      "manifest_sha256": "23f6c75a4ec6c8066741e9861baeb93a2a5dcfdb06d4d4121cccfd019ec58644"
     },
     {
       "dataset_path": "annual-gift-exclusion",
