@@ -67,6 +67,11 @@ STATIC_1996_SECTION_7520_TABLE = (
     ("1996-11", 794, 800, "Rev. Rul. 96-52", "irb96-45.pdf"),
     ("1996-12", 759, 760, "Rev. Rul. 96-57", "irb96-50.pdf"),
 )
+# The IRS current table doubled the hyphen on December 21, 2026. Match
+# both rates in Tables 1 and 5 of rr-27-02.pdf before repairing the citation.
+CURRENT_YEAR_RULING_CORRECTIONS = {
+    ("2027-01", 590, 600, "Rev. Rul. 2027--2"): "Rev. Rul. 2027-2",
+}
 PRIOR_YEARS_HTML_CORRECTIONS = {
     ("2014-10", 222, 222, "Rev. Rul. 2014-26"): 220,
 }
@@ -227,17 +232,22 @@ def parse_section_7520_records(
         if index + 3 >= len(tokens):
             raise UpdateSection7520RatesError(UpdateErrorCode.HTML_TABLE_NOT_FOUND)
 
+        month = parse_valuation_month(token)
+        midterm_rate = parse_percent_basis_points(tokens[index + 1])
+        section_rate = parse_percent_basis_points(tokens[index + 2])
+        ruling = tokens[index + 3]
+        if source_url == DEFAULT_SOURCE_URL:
+            ruling = CURRENT_YEAR_RULING_CORRECTIONS.get(
+                (month, midterm_rate, section_rate, ruling), ruling
+            )
+
         record = apply_prior_years_html_correction(
             source_url,
             Section7520RateRecord(
-                effective_month=parse_valuation_month(token),
-                midterm_afr_120_basis_points=parse_percent_basis_points(
-                    tokens[index + 1]
-                ),
-                section_7520_rate_basis_points=parse_percent_basis_points(
-                    tokens[index + 2]
-                ),
-                revenue_ruling=parse_revenue_ruling(tokens[index + 3]),
+                effective_month=month,
+                midterm_afr_120_basis_points=midterm_rate,
+                section_7520_rate_basis_points=section_rate,
+                revenue_ruling=parse_revenue_ruling(ruling),
                 source_url=source_url,
             ),
         )
