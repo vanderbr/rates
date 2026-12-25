@@ -28,6 +28,17 @@ PRIOR_YEARS_SOURCE_URL = (
     "https://www.irs.gov/businesses/small-businesses-self-employed/"
     "section-7520-interest-rates-for-prior-years"
 )
+JANUARY_2027_HTML = """
+<table>
+  <thead><tr>
+    <th>Valuation month</th><th>120% of applicable federal midterm rate</th>
+    <th>Section 7520 interest rate</th><th>Revenue ruling</th>
+  </tr></thead>
+  <tbody><tr>
+    <td>January 2027</td><td>5.90</td><td>6.0</td><td>Rev. Rul. 2027--2</td>
+  </tr></tbody>
+</table>
+"""
 
 
 def load_updater_module() -> ModuleType:
@@ -56,6 +67,52 @@ class Section7520RateUpdaterTests(unittest.TestCase):
         self.assertEqual(457, records[0].midterm_afr_120_basis_points)
         self.assertEqual(460, records[0].section_7520_rate_basis_points)
         self.assertEqual("Rev. Rul. 2026-2", records[0].revenue_ruling)
+
+    def test_january_2027_html_matches_the_published_ruling(self) -> None:
+        expected = self.updater.Section7520RateRecord(
+            "2027-01", 590, 600, "Rev. Rul. 2027-2", SOURCE_URL
+        )
+        for ruling in ("2027--2", "2027-2"):
+            with self.subTest(ruling=ruling):
+                html = JANUARY_2027_HTML.replace("2027--2", ruling)
+                records = self.updater.parse_section_7520_records(html, SOURCE_URL)
+                self.assertEqual([expected], records)
+
+    def test_ruling_correction_is_limited_to_the_verified_html_row(self) -> None:
+        for original, replacement in (
+            ("January", "February"),
+            ("5.90", "5.91"),
+            ("6.0", "5.8"),
+            ("2027--2", "2027--3"),
+            ("2027--2", "2027---2"),
+            ("2027--2", "2027--2/../../other"),
+        ):
+            html = JANUARY_2027_HTML.replace(original, replacement)
+            with self.subTest(replacement=replacement), self.assertRaises(
+                self.updater.UpdateSection7520RatesError
+            ) as caught:
+                self.updater.parse_section_7520_records(html, SOURCE_URL)
+            self.assertEqual(
+                self.updater.UpdateErrorCode.INVALID_REVENUE_RULING, caught.exception.code
+            )
+
+    def test_ruling_typo_is_rejected_outside_the_current_irs_table(self) -> None:
+        with self.assertRaises(self.updater.UpdateSection7520RatesError) as prior:
+            self.updater.parse_section_7520_records(
+                JANUARY_2027_HTML, PRIOR_YEARS_SOURCE_URL
+            )
+        legacy_record = {
+            "effective_month": "2027-01",
+            "midterm_afr_120_basis_points": 590,
+            "section_7520_rate_basis_points": 600,
+            "revenue_ruling": "Rev. Rul. 2027--2",
+        }
+        with self.assertRaises(self.updater.UpdateSection7520RatesError) as legacy:
+            self.updater.parse_json_record(legacy_record)
+        for caught in (prior, legacy):
+            self.assertEqual(
+                self.updater.UpdateErrorCode.INVALID_REVENUE_RULING, caught.exception.code
+            )
 
     def test_parses_revenue_ruling_with_missing_rul_period(self) -> None:
         html = self.fixture_html.replace(
