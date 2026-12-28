@@ -3,16 +3,16 @@
   "schema_version": 1,
   "dataset_id": "sofr",
   "dataset_path": "sofr",
-  "record_key": "2026-12-23",
+  "record_key": "2026-12-24",
   "canonical_record_path": "sofr/by-year/2026-sofr.json",
   "canonical_manifest_path": "sofr/manifest.json",
   "record": {
-    "date": "2026-12-23",
-    "rate_basis_points": 419,
+    "date": "2026-12-24",
+    "rate_basis_points": 422,
     "percentile_1_basis_points": 412,
-    "percentile_25_basis_points": 417,
-    "percentile_75_basis_points": 425,
-    "percentile_99_basis_points": 427,
-    "volume_billions": 3241
+    "percentile_25_basis_points": 420,
+    "percentile_75_basis_points": 427,
+    "percentile_99_basis_points": 430,
+    "volume_billions": 3244
   }
 }

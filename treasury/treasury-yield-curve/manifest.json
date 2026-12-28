@@ -3,7 +3,7 @@
   "schema_id": "rates.treasury_yield_curve.v1",
   "schema_version": 1,
   "record_storage": "by_year",
-  "record_count": 9252,
+  "record_count": 9253,
   "proto": {
     "file": "proto/rates/v1/treasury_yield_curve.proto",
     "message": "rates.v1.TreasuryYieldCurveFile"
@@ -443,17 +443,17 @@
     },
     {
       "path": "by-year/2026-treasury-yield-curve.json",
-      "bytes": 55845,
-      "sha256": "4886177ff66b64ff2d2d2451b36ed9e3c08da790a2a730a18c5a0f31b71be37e",
+      "bytes": 56072,
+      "sha256": "9501ecd83150acdec29b7cee554c5d9caa5174e240bd53cfe4dfacc93a1fb878",
       "protobuf_path": "protobuf/2026-treasury-yield-curve.pb",
-      "protobuf_bytes": 27583,
-      "protobuf_sha256": "d6f3229b6531cbc6598e4b997cc8b4f988cf8d6bc35f57c10b4fa3cb10dbf365",
+      "protobuf_bytes": 27695,
+      "protobuf_sha256": "5d3c4b242796c145c9a5e228a795a777a1b01f5be0597c4aac2ee8b4da35bb9e",
       "year": "2026",
-      "record_count": 246,
+      "record_count": 247,
       "first_date": "2026-01-02",
-      "last_date": "2026-12-24"
+      "last_date": "2026-12-28"
     }
   ],
   "first_date": "1990-01-02",
-  "last_date": "2026-12-24"
+  "last_date": "2026-12-28"
 }
