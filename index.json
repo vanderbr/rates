@@ -77,10 +77,10 @@
       "schema_id": "rates.treasury_yield_curve.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 9253,
+      "record_count": 9254,
       "manifest_path": "treasury/treasury-yield-curve/manifest.json",
       "manifest_bytes": 18055,
-      "manifest_sha256": "eaa52c998a193c3fd2d960c31e7ecb77057a765466dcbbc0a3ae8a3b64cb62c8"
+      "manifest_sha256": "1f0de2ad7303de9e9a354c554e20a00a9021ffef4aa13a599a755a493829a0f0"
     },
     {
       "dataset_path": "fed-funds",
@@ -88,10 +88,10 @@
       "schema_id": "rates.federal_funds.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 6654,
+      "record_count": 6655,
       "manifest_path": "fed-funds/manifest.json",
       "manifest_bytes": 12630,
-      "manifest_sha256": "ec759fe3e3038e5815e6f55c8bff023f3fbeddaebdd5d737865bd5c6d270894e"
+      "manifest_sha256": "0588f39d1304b84ac7f46ea979fa6023a03fea9afa57c5af466793d1e1fcea9b"
     },
     {
       "dataset_path": "sofr",
@@ -99,10 +99,10 @@
       "schema_id": "rates.sofr.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 2181,
+      "record_count": 2182,
       "manifest_path": "sofr/manifest.json",
       "manifest_bytes": 4312,
-      "manifest_sha256": "4c3a0c5c40f503c60ae496dbe8e63221b792424918b271655302fa07c0845cf6"
+      "manifest_sha256": "f0242dbd7cf0fd21c7ed0fa8c2af3905b4b5368d260ce88dda087458f6ddff2e"
     },
     {
       "dataset_path": "sofr/sofr-30d-average",
@@ -110,10 +110,10 @@
       "schema_id": "rates.sofr_30d_average.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 1704,
+      "record_count": 1705,
       "manifest_path": "sofr/sofr-30d-average/manifest.json",
       "manifest_bytes": 3629,
-      "manifest_sha256": "93f6c1be446d29fc53ab098feeacb40c2f52249de8264fae30fe24facf3e7160"
+      "manifest_sha256": "4f50d125086e309ddf11feb74bf7db5e756e4d86cc3170565ada16fb73c53732"
     },
     {
       "dataset_path": "sofr/sofr-90d-average",
@@ -121,10 +121,10 @@
       "schema_id": "rates.sofr_90d_average.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 1704,
+      "record_count": 1705,
       "manifest_path": "sofr/sofr-90d-average/manifest.json",
       "manifest_bytes": 3629,
-      "manifest_sha256": "d260c18483a67d5f379a8c765eaa5378c0f752ff475202c1ead15575ba9beacf"
+      "manifest_sha256": "f5ac21196d62e55b2f693eefa732aae5ce867a8761fac7397e1205998b87b7a3"
     },
     {
       "dataset_path": "sofr/sofr-180d-average",
@@ -132,10 +132,10 @@
       "schema_id": "rates.sofr_180d_average.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 1704,
+      "record_count": 1705,
       "manifest_path": "sofr/sofr-180d-average/manifest.json",
       "manifest_bytes": 3645,
-      "manifest_sha256": "3493dc812bd47fcafff880c37e26d8bd789d35e70c7db4c22ce94032ad38a95e"
+      "manifest_sha256": "497be6cdf11c36f356ff12c8c2f259c86a245a18c22a54b38e771ac44a144d6f"
     },
     {
       "dataset_path": "sofr/sofr-index",
@@ -143,10 +143,10 @@
       "schema_id": "rates.sofr_index.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 1704,
+      "record_count": 1705,
       "manifest_path": "sofr/sofr-index/manifest.json",
       "manifest_bytes": 3529,
-      "manifest_sha256": "725904097579a054b175c9f1431cdd62e742182cec0f4beb71c0eaaeac9f9a6c"
+      "manifest_sha256": "ad123b825e5cdd83e76db7741679014a4aa2c195056e6ffd03dbdd04c7ecdd96"
     },
     {
       "dataset_path": "actuarial/mortality-table-2000cm",
