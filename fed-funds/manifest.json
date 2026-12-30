@@ -3,7 +3,7 @@
   "schema_id": "rates.federal_funds.v1",
   "schema_version": 1,
   "record_storage": "by_year",
-  "record_count": 6655,
+  "record_count": 6656,
   "proto": {
     "file": "proto/rates/v1/federal_funds.proto",
     "message": "rates.v1.FederalFundsRateFile"
@@ -323,17 +323,17 @@
     },
     {
       "path": "by-year/2026-fed-funds.json",
-      "bytes": 15875,
-      "sha256": "139a7b8c236ee7624895546583fe29458084977e7f9c0a919493dbe098efcb90",
+      "bytes": 15939,
+      "sha256": "fce4b74fa731871144bc1ed2cb1d516a77b0425947b86e19971f80478902dda3",
       "protobuf_path": "protobuf/2026-fed-funds.pb",
-      "protobuf_bytes": 4240,
-      "protobuf_sha256": "d38ac19ce0e029dfedd03c5289f9e46340f163cfee07c8c9744954606879ffe4",
+      "protobuf_bytes": 4257,
+      "protobuf_sha256": "10e90a8f01dc6fc932068197caa24eea3fc73ee69fa216e466c66e4e4b46d7fe",
       "year": "2026",
-      "record_count": 248,
+      "record_count": 249,
       "first_date": "2026-01-02",
-      "last_date": "2026-12-28"
+      "last_date": "2026-12-29"
     }
   ],
   "first_date": "2000-07-03",
-  "last_date": "2026-12-28"
+  "last_date": "2026-12-29"
 }
