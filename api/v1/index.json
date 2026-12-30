@@ -153,22 +153,22 @@
       "schema_id": "rates.treasury_yield_curve.v1",
       "schema_version": 1,
       "record_storage": "by_year",
-      "record_count": 9254,
+      "record_count": 9255,
       "canonical_manifest_path": "treasury/treasury-yield-curve/manifest.json",
       "latest": {
         "path": "datasets/treasury-yield-curve/latest.json",
         "bytes": 597,
-        "sha256": "2203ff38b07515288bd869199dd0c9d5a56292d34e6d5d9a037a040e9814dbb1",
-        "record_key": "2026-12-29",
+        "sha256": "6decf962da67b196885e98c64b4b9c989cdf666b1a56503e03072ca135f8b15a",
+        "record_key": "2026-12-30",
         "canonical_record_path": "treasury/treasury-yield-curve/by-year/2026-treasury-yield-curve.json"
       },
       "lookup": {
         "path_template": "datasets/treasury-yield-curve/by-date/{date}.json",
         "key_field": "date",
-        "record_count": 9254,
-        "file_count": 9254,
+        "record_count": 9255,
+        "file_count": 9255,
         "first_key": "1990-01-02",
-        "last_key": "2026-12-29"
+        "last_key": "2026-12-30"
       }
     },
     {
